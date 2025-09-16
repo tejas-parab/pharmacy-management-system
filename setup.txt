@@ -1,0 +1,90 @@
+CREATE TABLE medicine (
+    medicine_id INT(5) AUTO_INCREMENT PRIMARY KEY,
+    medicine_name VARCHAR(100),
+    medicine_use VARCHAR(100),
+    medicine_stock INT(5)
+);
+
+create table customer(
+	customer_id int(5) AUTO_INCREMENT primary key,
+	customer_name VARCHAR(100),
+	customer_email VARCHAR(100),
+	customer_phone CHAR(10),
+	customer_gender CHAR(1)
+);
+
+create table pharmacist(
+	username VARCHAR(100) primary key, 	
+	pharmacist_name VARCHAR(100) NOT NULL,
+	password VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE ORDERS(
+	order_id INT(5) AUTO_INCREMENT PRIMARY KEY,
+    	medicine_id INT(5),
+    	medicine_qty INT(5),
+	order_date DATE,
+	customer_id int(5),
+    	FOREIGN KEY (customer_id) REFERENCES customer(customer_id)
+);
+	
+INSERT INTO medicine (medicine_name, medicine_use, medicine_stock) VALUES
+    ('Aspirin', 'Analgesic', 200),
+    ('Zyrtec', 'Antihistamine', 150),
+    ('Penicillin', 'Antibiotic', 100),
+    ('Mucinex', 'Expectorant', 80),
+    ('Ibuprofen', 'Anti-inflammatory', 120),
+    ('Tums', 'Antacid', 180),
+    ('Claritin', 'Antiallergic', 90),
+    ('Acetaminophen', 'Antipyretic', 110),
+    ('VitaminD', 'Supplement', 60),
+    ('Neosporin', 'Topical', 70);
+
+INSERT INTO orders (medicine_id, medicine_qty, customer_id, order_date) VALUES
+	(1, 5, 1, '2023-11-01'),
+	(2, 2, 1, '2023-11-01'),
+	(3, 5, 2, '2023-11-02'),
+	(6, 4, 3, '2023-11-03'),
+	(9, 7, 3, '2023-11-03');
+
+INSERT INTO CUSTOMER (customer_name, customer_email, customer_phone, customer_gender) values 
+	("John Doe", "johndoe@gmail.com", "9999999999", "M"),
+	("Kishan Ambani", "kishanambani@gmail.com", "8888888888", "M"),
+	("Rahul Kulkarni", "rahulkulkarni@gmail.com", "7777777777", "M");
+
+INSERT INTO pharmacist (username, pharmacist_name, password) VALUES
+    ('tejaaas', 'Tejas Parab', 'qwerty'),
+    ('isaaac', 'Isaac Fernandes', '7777777'),
+    ('steeeve', 'Steve Dsouza', 'iloveaitd'),
+    ('tanayaaa', 'Tanaya Sangodkar', '12345678'),
+    ('nidhishaaa', 'Nidhisha Asnodkar', '12345678'),
+    ('vedaaant', 'Vedant Phadte', '12345678');
+
+DELIMITER //
+CREATE TRIGGER update_medicine_stock
+AFTER INSERT ON ORDERS
+FOR EACH ROW
+BEGIN
+    DECLARE medicine_stock_after_update INT;
+
+    -- Get the current stock of the medicine
+    SELECT medicine_stock INTO medicine_stock_after_update
+    FROM medicine
+    WHERE medicine_id = NEW.medicine_id;
+
+    -- Update the stock after the order
+    UPDATE medicine
+    SET medicine_stock = medicine_stock_after_update - NEW.medicine_qty
+    WHERE medicine_id = NEW.medicine_id;
+END;
+//
+DELIMITER;
+
+
+create view order_details as
+select order_id, customer_name, medicine_name, medicine_qty, order_date
+from orders o
+inner join medicine m
+on o.medicine_id = m.medicine_id
+inner join customer c
+on c.customer_id = o.customer_id;
